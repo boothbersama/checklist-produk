@@ -1,30 +1,40 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Pilih Produk & Kirim ke WhatsApp</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilih Produk &amp; Kirim ke WhatsApp</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, sans-serif; }
   body { margin: 0; padding: 16px; background: #f4f6f8; }
   h1 { font-size: 20px; }
-  .produk {
-    display: flex; align-items: center; gap: 12px;
-    background: #fff; padding: 12px; border-radius: 10px;
-    margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08);
+
+  /* ====== 2 KOLOM ====== */
+  #daftar-produk {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
   }
-  .produk img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
-  .info { flex: 1; }
-  .nama { font-weight: 600; }
-  .harga { color: #0a7; font-weight: 600; }
+
+  .produk {
+    display: flex; align-items: center; gap: 10px;
+    background: #fff; padding: 10px; border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .produk img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+  .info { flex: 1; min-width: 0; }
+  .nama { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .satuan { font-size: 11px; color: #888; }
+  .harga { color: #0a7; font-weight: 600; font-size: 13px; }
   .qty {
-    display: flex; align-items: center; gap: 6px;
+    display: flex; align-items: center; gap: 4px;
   }
   .qty button {
-    width: 28px; height: 28px; border-radius: 6px; border: 1px solid #ccc;
-    background: #fff; cursor: pointer; font-weight: 700;
+    width: 26px; height: 26px; border-radius: 6px; border: 1px solid #ccc;
+    background: #fff; cursor: pointer; font-weight: 700; padding: 0;
   }
-  .qty span { min-width: 22px; text-align: center; }
+  .qty span { min-width: 20px; text-align: center; font-size: 13px; }
+
   .total-bar {
     position: sticky; bottom: 0; background: #fff; padding: 14px;
     border-radius: 10px; box-shadow: 0 -2px 10px rgba(0,0,0,.08);
@@ -38,6 +48,11 @@
     border-radius: 10px; font-weight: 700; cursor: pointer;
   }
   .btn-wa:disabled { background: #b5e0c3; cursor: not-allowed; }
+
+  /* ====== RESPONSIF: 1 KOLOM DI MOBILE ====== */
+  @media (max-width: 600px) {
+    #daftar-produk { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -47,16 +62,20 @@
 
 <div class="total-bar">
   <div class="total">Total: <b id="total">Rp 0</b></div>
-  <button class="btn-wa" id="kirimWA" disabled>Kirim ke WhatsApp</button>
+  <button class="btn-wa" id="kirimWA" disabled="">Kirim ke WhatsApp</button>
 </div>
 
 <script>
-  // ====== DATA PRODUK (ubah sesuai kebutuhan) ======
+  // ====== 8 DATA PRODUK DENGAN SATUAN ======
   const produk = [
-    { id: 1, nama: "Kopi Susu",   harga: 15000, img: "https://via.placeholder.com/60" },
-    { id: 2, nama: "Es Teh Manis", harga: 8000,  img: "https://via.placeholder.com/60" },
-    { id: 3, nama: "Roti Bakar",  harga: 12000, img: "https://via.placeholder.com/60" },
-    { id: 4, nama: "Nasi Goreng", harga: 25000, img: "https://via.placeholder.com/60" },
+    { id: 1, nama: "Kopi Susu",     satuan: "pcs", harga: 15000, img: "https://via.placeholder.com/60" },
+    { id: 2, nama: "Es Teh Manis",  satuan: "pcs", harga: 8000,  img: "https://via.placeholder.com/60" },
+    { id: 3, nama: "Roti Bakar",    satuan: "pcs", harga: 12000, img: "https://via.placeholder.com/60" },
+    { id: 4, nama: "Nasi Goreng",   satuan: "pcs", harga: 25000, img: "https://via.placeholder.com/60" },
+    { id: 5, nama: "Gula Pasir",    satuan: "kg",  harga: 16000, img: "https://via.placeholder.com/60" },
+    { id: 6, nama: "Air Mineral",   satuan: "lt",  harga: 5000,  img: "https://via.placeholder.com/60" },
+    { id: 7, nama: "Telur Ayam",    satuan: "kg",  harga: 28000, img: "https://via.placeholder.com/60" },
+    { id: 8, nama: "Minyak Goreng", satuan: "lt",  harga: 18000, img: "https://via.placeholder.com/60" },
   ];
 
   // ====== NOMOR WHATSAPP TUJUAN (format internasional tanpa +) ======
@@ -71,10 +90,12 @@
     const div = document.createElement("div");
     div.className = "produk";
     div.innerHTML = `
-      <input type="checkbox" data-id="${p.id}" data-nama="${p.nama}" data-harga="${p.harga}" />
+      <input type="checkbox" data-id="${p.id}" data-nama="${p.nama}"
+             data-satuan="${p.satuan}" data-harga="${p.harga}" />
       <img src="${p.img}" alt="${p.nama}" />
       <div class="info">
         <div class="nama">${p.nama}</div>
+        <div class="satuan">per ${p.satuan}</div>
         <div class="harga">Rp ${p.harga.toLocaleString('id-ID')}</div>
       </div>
       <div class="qty" data-id="${p.id}">
@@ -97,7 +118,13 @@
         const qty = parseInt(qtySpan.textContent);
         const harga = parseInt(cb.dataset.harga);
         total += harga * qty;
-        items.push({ nama: cb.dataset.nama, qty, harga, subtotal: harga * qty });
+        items.push({
+          nama: cb.dataset.nama,
+          satuan: cb.dataset.satuan,
+          qty,
+          harga,
+          subtotal: harga * qty
+        });
       }
     });
     totalEl.textContent = "Rp " + total.toLocaleString('id-ID');
@@ -130,7 +157,7 @@
 
     let pesan = "*Pesanan Baru*\n\n";
     items.forEach((it, i) => {
-      pesan += `${i + 1}. ${it.nama} x${it.qty} = Rp ${it.subtotal.toLocaleString('id-ID')}\n`;
+      pesan += `${i + 1}. ${it.nama} ${it.qty} ${it.satuan} = Rp ${it.subtotal.toLocaleString('id-ID')}\n`;
     });
     pesan += `\n*Total: Rp ${total.toLocaleString('id-ID')}*`;
 
@@ -141,5 +168,6 @@
   // Inisialisasi
   hitungTotal();
 </script>
+
 </body>
 </html>
